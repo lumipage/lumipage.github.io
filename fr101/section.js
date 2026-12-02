@@ -41,15 +41,15 @@
 
   // majuscule et minuscule ensemble (B b) : les deux signes côte à côte, tracés l'un après l'autre
   function combine(keys) {
-    var x = 0, parts = [], strokes = [];
+    var x = 0, parts = [], strokes = [], nums = [];
     keys.forEach(function (k, i) {
       var g = M.glyphs[k]; if (!g) return;
       if (i) x += 380 * u;
       parts.push({ d: g.outline, dx: x });
-      g.strokes.forEach(function (s) { strokes.push(s.map(function (q) { return [q[0] + x, q[1]]; })); });
+      g.strokes.forEach(function (s, j) { strokes.push(s.map(function (q) { return [q[0] + x, q[1]]; })); nums.push(j + 1); });  // chaque signe repart à 1, comme le livre
       x += g.adv;
     });
-    return { parts: parts, adv: x, strokes: strokes };
+    return { parts: parts, adv: x, strokes: strokes, nums: nums };
   }
   function draw(it) {
     var my = ++run, G = it.pair ? combine(it.pair) : M.glyphs[it.key];
@@ -92,7 +92,7 @@
       }
       if (s.length === 1) a = [a[0] - 250 * u, a[1]];
       el("circle", { cx: a[0], cy: a[1], r: 62 * u, "class": "startdot" }, marks);
-      el("text", { x: a[0], y: -a[1], transform: "scale(1,-1)", "class": "startnum", "font-size": 80 * u }, marks).textContent = i + 1;
+      el("text", { x: a[0], y: -a[1], transform: "scale(1,-1)", "class": "startnum", "font-size": 80 * u }, marks).textContent = G.nums ? G.nums[i] : i + 1;
     });
     var tip = el("circle", { r: th * 0.55, "class": "tip", cx: -9999, cy: -9999 }, root);
     $("#big").textContent = it.short;
