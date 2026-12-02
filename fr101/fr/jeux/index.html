@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FBFAF4">
+<link rel="icon" href="data:,">
+<title>Le jeu du bon départ</title>
+<link rel="preload" href="../../models/fr.json" as="fetch" type="application/json" crossorigin>
+<link rel="stylesheet" href="../../app.css?v=3e7f6a2b">
+<link rel="stylesheet" href="../../section.css?v=3e7f6a2b">
+</head>
+<body>
+<main class="wrap">
+  <p class="loading" id="loading" aria-hidden="true"><span></span><span></span><span></span></p>
+  <p class="soon" id="soon" hidden>Cette page sera prête à la sortie du livre.</p>
+  <div id="app" hidden>
+    <h1>Le jeu du bon départ</h1>
+    <p class="hint" id="round"></p>
+    <label class="level">Lettres : <select id="level"><option value="easy">les plus simples</option><option value="all">toutes</option></select></label>
+    <div class="stage game"><svg id="stage-svg" role="img"></svg></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <p class="stars" id="stars" hidden></p>
+    <button type="button" class="btn main wide" id="next" hidden>Lettre suivante</button>
+    <button type="button" class="btn main wide" id="again" hidden>Rejouer</button>
+    <h2>Les parties du livre</h2>
+    <nav class="parts" id="parts"></nav>
+    <p class="parents">Pour les parents : votre enfant cherche où le crayon commence, puis dans quel sens il part, comme les numéros et les flèches du livre. Rien n’est enregistré.</p>
+  </div>
+</main>
+<script src="../../sections.js?v=3e7f6a2b"></script>
+<script>window.partsNav("jeux");</script>
+<script src="../../jeu.js?v=3e7f6a2b"></script>
+</body>
+</html>

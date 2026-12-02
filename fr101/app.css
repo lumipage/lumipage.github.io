@@ -60,3 +60,6 @@ h2 { font-size: 18px; margin: 22px 2px 8px; }
 .loading span:nth-child(2) { animation-delay: .2s; } .loading span:nth-child(3) { animation-delay: .4s; }
 @keyframes ld { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .loading span { animation: none; opacity: .6; } }
+
+/* À toi : la réglure seule, sans la lettre dessous (demande de Halet 02/12) */
+.stage.draw svg .ghost, .stage.draw svg g[clip-path], .stage.draw svg .arrow, .stage.draw svg .startdot, .stage.draw svg .startnum, .stage.draw svg .tip { visibility: hidden; }
