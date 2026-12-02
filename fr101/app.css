@@ -62,4 +62,8 @@ h2 { font-size: 18px; margin: 22px 2px 8px; }
 @media (prefers-reduced-motion: reduce) { .loading span { animation: none; opacity: .6; } }
 
 /* À toi : la réglure seule, sans la lettre dessous (demande de Halet 02/12) */
-.stage.draw svg .ghost, .stage.draw svg g[clip-path], .stage.draw svg .arrow, .stage.draw svg .startdot, .stage.draw svg .startnum, .stage.draw svg .tip { visibility: hidden; }
+/* À toi (Halet 02/12 22 h 41) : la lettre en pointillés gris à repasser au doigt, avec le point de départ numéroté ;
+   ni la lettre pleine en bleu, ni les flèches */
+.stage.draw svg .ghost, .stage.draw svg .arrow, .stage.draw svg .tip { visibility: hidden; }
+.stage.draw svg g[clip-path], .stage.draw svg .inkg, .stage.draw svg .marks, .stage.draw svg .startdot, .stage.draw svg .startnum { visibility: visible; }
+.stage.draw svg .ink { stroke: #9AA3C7 !important; stroke-width: calc(69.5px * var(--u, 1)) !important; stroke-dasharray: 0 calc(110px * var(--u, 1)) !important; stroke-dashoffset: 0 !important; }

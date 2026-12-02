@@ -9,7 +9,8 @@
 .parts a:focus-visible { outline: 3px solid var(--margin); outline-offset: 2px; }
 .chips button.pair { grid-column: span 2; font-size: 22px; }
 /* À toi : la réglure seule, rien dessous (demande de Halet 02/12) */
-.stage.draw svg .ghost, .stage.draw svg .inkg, .stage.draw svg .marks, .stage.draw svg .dots, .stage.draw svg .tip { visibility: hidden; }
+.stage.draw svg .ghost, .stage.draw svg .dots, .stage.draw svg .arrow, .stage.draw svg .tip { visibility: hidden; }
+.stage.draw svg .inkg, .stage.draw svg .marks, .stage.draw svg .startdot, .stage.draw svg .startnum { visibility: visible; }
 /* coloriage */
 .palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
 .swatch { min-height: 48px; border-radius: 10px; border: 2px solid #C9CDDC; font-size: 22px; cursor: pointer; }
