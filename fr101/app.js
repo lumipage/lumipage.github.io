@@ -68,6 +68,7 @@
       return { el: p, len: len, pts: s };
     });
     // points de départ numérotés et première flèche
+    var seenStarts = [];
     G.strokes.forEach(function (s, i) {
       var a = s[0], b = s[Math.min(s.length - 1, 3)] || a;
       if (s.length > 1) {
@@ -76,6 +77,9 @@
         el("path", { d: "M" + (a[0] + hx * 95 * u) + " " + (a[1] + hy * 95 * u) + " L" + x + " " + y + " M" + (x - (hx * 55 - px * 45) * u) + " " + (y - (hy * 55 - py * 45) * u) + " L" + x + " " + y + " L" + (x - (hx * 55 + px * 45) * u) + " " + (y - (hy * 55 + py * 45) * u), "class": "arrow" }, marks);
       }
       if (s.length === 1) a = [a[0] - 250 * u, a[1]]; // le point (i, j) : la pastille se met à côté pour ne pas le cacher
+      // deux traits qui partent du même point (5) : la pastille suivante se met juste à droite, comme dans le livre
+      for (var gd = 0; gd < 4 && seenStarts.some(function (q) { return Math.abs(q[0] - a[0]) < 110 * u && Math.abs(q[1] - a[1]) < 110 * u; }); gd++) a = [a[0] + 130 * u, a[1]];
+      seenStarts.push(a);
       el("circle", { cx: a[0], cy: a[1], r: 62 * u, "class": "startdot" }, marks);
       el("text", { x: a[0], y: -a[1], transform: "scale(1,-1)", "class": "startnum", "font-size": 80 * u }, marks).textContent = i + 1;
     });
