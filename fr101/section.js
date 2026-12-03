@@ -138,7 +138,7 @@
       seenStarts.push(a);
       // numéro posé comme sur le dessin de Halet (03/12 19 h 50) ; le point de départ reste où le crayon se pose
       var nP = pc.np || a;
-      if (pc.np) el("circle", { cx: a[0], cy: a[1], r: 34 * u, "class": "startdot" }, marks);
+      if (pc.np && Math.hypot(nP[0] - a[0], nP[1] - a[1]) > 102 * u) el("circle", { cx: a[0], cy: a[1], r: 34 * u, "class": "startdot" }, marks);  // pastille qui touche le point : seule la pastille (comme le livre)
       el("circle", { cx: nP[0], cy: nP[1], r: 62 * u, "class": "startdot" }, marks);
       el("text", { x: nP[0], y: -nP[1], transform: "scale(1,-1)", "class": "startnum", "font-size": 80 * u }, marks).textContent = pc.n;
     });
