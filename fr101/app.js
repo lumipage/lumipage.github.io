@@ -45,6 +45,36 @@
     });
   }
 
+
+  // flèches (règle de Halet 03/12 13 h 43) : un numéro au début de chaque morceau de tracé ; G.fleches = [[trait, part de la longueur], ...]
+  function atFrac(s, t) {
+    if (s.length < 2 || t <= 0) return 0;
+    var L = 0, i, seg = [];
+    for (i = 1; i < s.length; i++) { var d = Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]); seg.push(d); L += d; }
+    var goal = t * L, acc = 0;
+    for (i = 0; i < seg.length; i++) { if (acc + seg[i] >= goal) return i; acc += seg[i]; }
+    return s.length - 1;
+  }
+  function ptAt(s, t) {  // point exact à la part t de la longueur (interpolé)
+    if (s.length < 2) return s[0];
+    var L = 0, i, seg = [];
+    for (i = 1; i < s.length; i++) { var d = Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]); seg.push(d); L += d; }
+    var goal = Math.max(0, Math.min(1, t)) * L, acc = 0;
+    for (i = 0; i < seg.length; i++) {
+      if (acc + seg[i] >= goal) { var f = seg[i] ? (goal - acc) / seg[i] : 0; return [s[i][0] + (s[i + 1][0] - s[i][0]) * f, s[i][1] + (s[i + 1][1] - s[i][1]) * f]; }
+      acc += seg[i];
+    }
+    return s[s.length - 1];
+  }
+  function lenOf(s) { var L = 0; for (var i = 1; i < s.length; i++) L += Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]); return L; }
+  function piecesOf(G) {
+    var F = G.fleches || G.strokes.map(function (s, i) { return [i, 0]; });
+    return F.map(function (f, k) {
+      var s = G.strokes[f[0]], L = lenOf(s), dt = L ? Math.min(.25, 210 * u / L) : 0;  // sens = corde des 210 premières unités (longueur de la flèche)
+      return { s: s, a: ptAt(s, f[1]), b: ptAt(s, f[1] + dt), n: G.flecheNums ? G.flecheNums[k] : k + 1, np: G.numPos ? G.numPos[k] : null };
+    });
+  }
+
   function draw(ch) {
     var my = ++run, G = M.glyphs[ch];
     svg.innerHTML = "";
@@ -69,8 +99,8 @@
     });
     // points de départ numérotés et première flèche
     var seenStarts = [];
-    G.strokes.forEach(function (s, i) {
-      var a = s[0], b = s[Math.min(s.length - 1, 3)] || a;
+    piecesOf(G).forEach(function (pc, i) {
+      var s = pc.s, a = pc.a, b = pc.b;
       if (s.length > 1) {
         var ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = 210 * u, x = a[0] + Math.cos(ang) * L, y = a[1] + Math.sin(ang) * L;
         var hx = Math.cos(ang), hy = Math.sin(ang), px = -hy, py = hx;
@@ -80,8 +110,11 @@
       // deux traits qui partent du même point (5) : la pastille suivante se met juste à droite, comme dans le livre
       for (var gd = 0; gd < 4 && seenStarts.some(function (q) { return Math.abs(q[0] - a[0]) < 110 * u && Math.abs(q[1] - a[1]) < 110 * u; }); gd++) a = [a[0] + 130 * u, a[1]];
       seenStarts.push(a);
-      el("circle", { cx: a[0], cy: a[1], r: 62 * u, "class": "startdot" }, marks);
-      el("text", { x: a[0], y: -a[1], transform: "scale(1,-1)", "class": "startnum", "font-size": 80 * u }, marks).textContent = i + 1;
+      // numéro posé comme sur le dessin de Halet (03/12 19 h 50) ; le point de départ reste où le crayon se pose
+      var nP = pc.np || a;
+      if (pc.np) el("circle", { cx: a[0], cy: a[1], r: 34 * u, "class": "startdot" }, marks);
+      el("circle", { cx: nP[0], cy: nP[1], r: 62 * u, "class": "startdot" }, marks);
+      el("text", { x: nP[0], y: -nP[1], transform: "scale(1,-1)", "class": "startnum", "font-size": 80 * u }, marks).textContent = pc.n;
     });
     var tip = el("circle", { r: th * 0.55, "class": "tip", cx: -9999, cy: -9999 }, root);
     $("#big").textContent = ch;
@@ -154,7 +187,7 @@
     M = m;
     u = M.unitsPerEm / 1000;
     var hi = -1e9, lo = 1e9, wide = 0;
-    Object.keys(M.glyphs).forEach(function (c) { var G = M.glyphs[c]; wide = Math.max(wide, G.adv); G.strokes.forEach(function (st) { st.forEach(function (q) { hi = Math.max(hi, q[1]); lo = Math.min(lo, q[1]); }); }); });
+    Object.keys(M.glyphs).forEach(function (c) { var G = M.glyphs[c]; wide = Math.max(wide, G.adv); G.strokes.forEach(function (st) { st.forEach(function (q) { hi = Math.max(hi, q[1]); lo = Math.min(lo, q[1]); }); }); (G.numPos || []).forEach(function (p) { if (p) { hi = Math.max(hi, p[1] + 20 * u); lo = Math.min(lo, p[1] - 20 * u); } }); });
     TOP = hi + M.thickness * 1.5; BOT = lo - M.thickness * 1.5;
     DESC = Math.min.apply(null, "gjpqy".split("").filter(function (c) { return M.glyphs[c]; }).map(function (c) { return Math.min.apply(null, M.glyphs[c].strokes.map(function (st) { return Math.min.apply(null, st.map(function (q) { return q[1]; })); })); })); H = TOP - BOT; W = Math.max(2000 * u, wide + 700 * u);
     // alphabet de chaque pays : ñ en espagnol, ä ö ü ß en allemand

@@ -32,6 +32,15 @@
 
   function seyes(g, x0, x1) {
     var xh = M.xHeight;
+    if (LANG !== "fr") {
+      // autres pays (comme les livres EN et DE) : 4 lignes (jambages, ligne d'écriture, petites lettres, majuscules), bande des petites lettres teintée
+      el("rect", { x: x0, y: 0, width: x1 - x0, height: xh, "class": "band" }, g);
+      [M.descender * 0.95, 0, xh, M.capHeight || 2 * xh].forEach(function (y, i) {
+        if (y > TOP || y < BOT) return;
+        el("line", { x1: x0, x2: x1, y1: y, y2: y, "class": i === 1 ? "main" : "" }, g);
+      });
+      return;
+    }
     for (var k = -3; k <= 3; k++) {
       var y = k * xh; if (y > TOP || y < BOT) continue;
       el("line", { x1: x0, x2: x1, y1: y, y2: y, "class": k === 0 ? "main" : "" }, g);
@@ -41,19 +50,51 @@
 
   // majuscule et minuscule ensemble (B b) : les deux signes côte à côte, tracés l'un après l'autre
   function combine(keys) {
-    var x = 0, parts = [], strokes = [], nums = [];
+    var x = 0, parts = [], strokes = [], nums = [], fl = [], fn = [], np_ = [], base = 0;
     keys.forEach(function (k, i) {
       var g = M.glyphs[k]; if (!g) return;
       if (i) x += 380 * u;
       parts.push({ d: g.outline, dx: x });
       g.strokes.forEach(function (s, j) { strokes.push(s.map(function (q) { return [q[0] + x, q[1]]; })); nums.push(j + 1); });  // chaque signe repart à 1, comme le livre
+      (g.fleches || g.strokes.map(function (s, j) { return [j, 0]; })).forEach(function (f, j) { fl.push([f[0] + base, f[1]]); fn.push(j + 1); np_.push(g.numPos && g.numPos[j] ? [g.numPos[j][0] + x, g.numPos[j][1]] : null); });
+      base += g.strokes.length;
       x += g.adv;
     });
-    return { parts: parts, adv: x, strokes: strokes, nums: nums };
+    return { parts: parts, adv: x, strokes: strokes, nums: nums, fleches: fl, flecheNums: fn, numPos: np_ };
   }
+
+  // flèches (règle de Halet 03/12 13 h 43) : un numéro au début de chaque morceau de tracé ; G.fleches = [[trait, part de la longueur], ...]
+  function atFrac(s, t) {
+    if (s.length < 2 || t <= 0) return 0;
+    var L = 0, i, seg = [];
+    for (i = 1; i < s.length; i++) { var d = Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]); seg.push(d); L += d; }
+    var goal = t * L, acc = 0;
+    for (i = 0; i < seg.length; i++) { if (acc + seg[i] >= goal) return i; acc += seg[i]; }
+    return s.length - 1;
+  }
+  function ptAt(s, t) {  // point exact à la part t de la longueur (interpolé)
+    if (s.length < 2) return s[0];
+    var L = 0, i, seg = [];
+    for (i = 1; i < s.length; i++) { var d = Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]); seg.push(d); L += d; }
+    var goal = Math.max(0, Math.min(1, t)) * L, acc = 0;
+    for (i = 0; i < seg.length; i++) {
+      if (acc + seg[i] >= goal) { var f = seg[i] ? (goal - acc) / seg[i] : 0; return [s[i][0] + (s[i + 1][0] - s[i][0]) * f, s[i][1] + (s[i + 1][1] - s[i][1]) * f]; }
+      acc += seg[i];
+    }
+    return s[s.length - 1];
+  }
+  function lenOf(s) { var L = 0; for (var i = 1; i < s.length; i++) L += Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]); return L; }
+  function piecesOf(G) {
+    var F = G.fleches || G.strokes.map(function (s, i) { return [i, 0]; });
+    return F.map(function (f, k) {
+      var s = G.strokes[f[0]], L = lenOf(s), dt = L ? Math.min(.25, 210 * u / L) : 0;  // sens = corde des 210 premières unités (longueur de la flèche)
+      return { s: s, a: ptAt(s, f[1]), b: ptAt(s, f[1] + dt), n: G.flecheNums ? G.flecheNums[k] : k + 1, np: G.numPos ? G.numPos[k] : null };
+    });
+  }
+
   function draw(it) {
     var my = ++run, G = it.pair ? combine(it.pair) : M.glyphs[it.key];
-    if (G.outline) G = { parts: [{ d: G.outline, dx: 0 }], adv: G.adv, strokes: G.strokes };
+    if (G.outline) G = { parts: [{ d: G.outline, dx: 0 }], adv: G.adv, strokes: G.strokes, fleches: G.fleches, numPos: G.numPos };
     svg.innerHTML = "";
     svg.style.setProperty("--u", u);
     var VW = Math.max(W, G.adv + 900 * u), ox = -(VW - G.adv) / 2;
@@ -84,8 +125,8 @@
       return { el: p, len: len, pts: s };
     });
     var seenStarts = [];
-    G.strokes.forEach(function (s, i) {
-      var a = s[0], b = s[Math.min(s.length - 1, 3)] || a;
+    piecesOf(G).forEach(function (pc, i) {
+      var s = pc.s, a = pc.a, b = pc.b;
       if (s.length > 1) {
         var ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = 210 * u, x = a[0] + Math.cos(ang) * L, y = a[1] + Math.sin(ang) * L;
         var hx = Math.cos(ang), hy = Math.sin(ang), px = -hy, py = hx;
@@ -95,8 +136,11 @@
       // deux traits qui partent du même point (5) : la pastille suivante se met juste à droite, comme dans le livre
       for (var gd = 0; gd < 4 && seenStarts.some(function (q) { return Math.abs(q[0] - a[0]) < 110 * u && Math.abs(q[1] - a[1]) < 110 * u; }); gd++) a = [a[0] + 130 * u, a[1]];
       seenStarts.push(a);
-      el("circle", { cx: a[0], cy: a[1], r: 62 * u, "class": "startdot" }, marks);
-      el("text", { x: a[0], y: -a[1], transform: "scale(1,-1)", "class": "startnum", "font-size": 80 * u }, marks).textContent = G.nums ? G.nums[i] : i + 1;
+      // numéro posé comme sur le dessin de Halet (03/12 19 h 50) ; le point de départ reste où le crayon se pose
+      var nP = pc.np || a;
+      if (pc.np) el("circle", { cx: a[0], cy: a[1], r: 34 * u, "class": "startdot" }, marks);
+      el("circle", { cx: nP[0], cy: nP[1], r: 62 * u, "class": "startdot" }, marks);
+      el("text", { x: nP[0], y: -nP[1], transform: "scale(1,-1)", "class": "startnum", "font-size": 80 * u }, marks).textContent = pc.n;
     });
     var tip = el("circle", { r: th * 0.55, "class": "tip", cx: -9999, cy: -9999 }, root);
     $("#big").textContent = it.short;
@@ -170,7 +214,7 @@
     u = M.unitsPerEm / 1000;
     var hi = -1e9, lo = 1e9;
     var keys = CFG.items || Object.keys(M.glyphs);
-    keys.forEach(function (k) { var G = M.glyphs[k]; if (!G) return; G.strokes.forEach(function (st) { st.forEach(function (q) { hi = Math.max(hi, q[1]); lo = Math.min(lo, q[1]); }); }); });
+    keys.forEach(function (k) { var G = M.glyphs[k]; if (!G) return; G.strokes.forEach(function (st) { st.forEach(function (q) { hi = Math.max(hi, q[1]); lo = Math.min(lo, q[1]); }); }); (G.numPos || []).forEach(function (p) { if (p) { hi = Math.max(hi, p[1] + 20 * u); lo = Math.min(lo, p[1] - 20 * u); } }); });
     // même cadre pour toute la section : la réglure ne saute pas d'un mot à l'autre
     TOP = Math.max(hi, 2 * M.xHeight) + M.thickness * 1.5; BOT = Math.min(lo, -M.xHeight) - M.thickness * 1.5; H = TOP - BOT; W = 2000 * u;
     var box = $("#chips");
