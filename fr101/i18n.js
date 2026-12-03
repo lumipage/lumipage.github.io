@@ -11,7 +11,7 @@ window.I18N = {
     "erase": "Effacer",
     "prev": "Précédent",
     "next": "Suivant",
-    "start": "Pars du point vert, suis les flèches.",
+    "start": "Pars du numéro 1 et suis la flèche.",
     "parents": "Pour les parents : montrez le geste, laissez l’enfant le refaire au doigt sur l’écran, puis au crayon dans le cahier. Rien n’est enregistré.",
     "soon": "Cette page sera prête à la sortie du livre.",
     "letter": "Lettre {c}",
