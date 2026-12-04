@@ -205,6 +205,24 @@
           for (var i = 0; i < n; i++) { var tt = t + i * 0.45, o = osc("sawtooth", rnd(380, 460), tt, 0.32, 0.18, f, 0.02); o.frequency.linearRampToValueAtTime(320, tt + 0.3); }
         }, 5, 12);
       },
+      // café de Paris : tasses posées sur la soucoupe, cuillère qui tourne, vaisselle (Halet 04/12 : « Il faut corriger le son »)
+      cafe: function () {
+        var cup = [[1, 1], [1.63, 0.55], [2.71, 0.35], [3.94, 0.18]];
+        every(function () {   // tasse posée sur sa soucoupe (parfois deux petits chocs)
+          var t = ctx.currentTime, p = pan(rnd(-0.8, 0.8)); out(p, 0.25);
+          var k = R() < 0.35 ? 2 : 1;
+          for (var i = 0; i < k; i++) bell(rnd(2300, 3400), t + i * rnd(0.07, 0.12), rnd(0.25, 0.45), rnd(0.24, 0.34) / (i + 1), p, cup);
+          burst("white", t, 0.03, rnd(0.08, 0.12), p, "bandpass", rnd(2500, 4000), 3);
+        }, 1.5, 4.5);
+        every(function () {   // cuillère qui tourne dans la tasse
+          var t = ctx.currentTime, p = pan(rnd(-0.5, 0.5)), n = 4 + (R() * 5 | 0), f = rnd(4800, 6200); out(p, 0.15);
+          for (var i = 0; i < n; i++) bell(f * rnd(0.97, 1.03), t + i * rnd(0.16, 0.24), 0.12, 0.11, p, [[1, 1], [1.5, 0.4]]);
+        }, 6, 13);
+        every(function () {   // vaisselle au comptoir
+          var t = ctx.currentTime, p = pan(rnd(-1, 1)), n = 2 + (R() * 3 | 0); out(p, 0.35);
+          for (var i = 0; i < n; i++) { var ti = t + i * rnd(0.05, 0.15); burst("white", ti, rnd(0.04, 0.09), rnd(0.10, 0.16), p, "bandpass", rnd(3000, 5500), 2); bell(rnd(1700, 2600), ti, 0.2, 0.12, p, cup); }
+        }, 9, 18);
+      },
       templebell: function () {
         every(function () { var p = pan(rnd(-0.3, 0.3)); out(p, 0.5); bell(rnd(98, 118), ctx.currentTime, 9, 0.5, p, [[0.5, 0.6], [1, 1], [1.007, 0.8], [2.0, 0.4], [2.76, 0.3], [5.4, 0.1]]); }, 14, 22);
       },

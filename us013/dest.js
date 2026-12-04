@@ -2,7 +2,7 @@
 // lvl : e facile, m moyen, h difficile. mix : couches de l'ambiance (voir ambient.js).
 // Noms relus par un natif (26/11) et alignés sur ceux imprimés dans chaque version du livre (texts_<langue>.py, 26/11 07 h).
 window.DEST = [
- {"n":1,"lvl":"e","lat":48.858,"lon":2.294,"name":{"en":"Paris, France","fr":"Paris, France","de":"Paris, Frankreich","es":"París, Francia","it":"Parigi, Francia"},"mix":["city","crowd","accordion"]},
+ {"n":1,"lvl":"e","lat":48.858,"lon":2.294,"name":{"en":"Paris, France","fr":"Paris, France","de":"Paris, Frankreich","es":"París, Francia","it":"Parigi, Francia"},"mix":["city","crowd","cafe","accordion"]},
  {"n":2,"lvl":"e","lat":40.689,"lon":-74.045,"name":{"en":"New York, USA","fr":"New York, États-Unis","de":"New York, USA","es":"Nueva York, Estados Unidos","it":"New York, Stati Uniti"},"mix":["harbor","gulls","shiphorn"]},
  {"n":3,"lvl":"e","lat":34.967,"lon":135.773,"name":{"en":"Kyoto, Japan","fr":"Kyoto, Japon","de":"Kyoto, Japan","es":"Kioto, Japón","it":"Kyoto, Giappone"},"mix":["forest","songbirds","templebell"]},
  {"n":4,"lvl":"e","lat":51.5007,"lon":-0.1246,"name":{"en":"London, UK","fr":"Londres, Royaume-Uni","de":"London, Großbritannien","es":"Londres, Reino Unido","it":"Londra, Regno Unito"},"mix":["rain","city","churchbells"]},
@@ -46,6 +46,7 @@ window.DEST = [
 // Libellés des sons, par langue.
 window.SOUNDS = {
  "en": {
+  "cafe": "café sounds",
   "city": "street sounds",
   "crowd": "voices",
   "accordion": "accordion",
@@ -89,6 +90,7 @@ window.SOUNDS = {
   "savanna": "savanna breeze"
  },
  "fr": {
+  "cafe": "terrasse de café",
   "city": "rue",
   "crowd": "voix",
   "accordion": "accordéon",
@@ -132,6 +134,7 @@ window.SOUNDS = {
   "savanna": "savane"
  },
  "de": {
+  "cafe": "Tassen im Café",
   "city": "Straßengeräusche",
   "crowd": "Stimmen",
   "accordion": "Akkordeon",
@@ -175,6 +178,7 @@ window.SOUNDS = {
   "savanna": "Savanne"
  },
  "es": {
+  "cafe": "terraza de café",
   "city": "calle",
   "crowd": "voces",
   "accordion": "acordeón",
@@ -218,6 +222,7 @@ window.SOUNDS = {
   "savanna": "sabana"
  },
  "it": {
+  "cafe": "tazzine del caffè",
   "city": "rumori di strada",
   "crowd": "voci",
   "accordion": "fisarmonica",
