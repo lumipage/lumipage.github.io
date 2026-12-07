@@ -92,22 +92,40 @@
     });
   }
 
+  // mode « À toi » : une phrase longue est coupée en 2 lignes, à l'espace le plus proche du milieu (Halet 06/12 : « trop petit pour écrire »)
+  var wrapOn = false;
+  function wrap2(G) {
+    if (!G.parts || G.parts.length !== 1 || G.adv < 6000 * u) return null;
+    var rs = G.strokes.map(function (s) { var a = 1e9, b = -1e9; s.forEach(function (q) { a = Math.min(a, q[0]); b = Math.max(b, q[0]); }); return [a, b]; });
+    var iv = rs.slice().sort(function (p, q) { return p[0] - q[0]; }), gaps = [], end = iv[0][1];
+    for (var i = 1; i < iv.length; i++) { if (iv[i][0] - end > 250 * u) gaps.push((end + iv[i][0]) / 2); end = Math.max(end, iv[i][1]); }
+    if (!gaps.length) return null;
+    var mid = G.adv / 2, sx = gaps.reduce(function (b, g) { return Math.abs(g - mid) < Math.abs(b - mid) ? g : b; });
+    var x1 = 1e9, x2 = 1e9, r1 = -1e9, r2 = -1e9;
+    rs.forEach(function (r) { if (r[0] < sx) { x1 = Math.min(x1, r[0]); r1 = Math.max(r1, r[1]); } else { x2 = Math.min(x2, r[0]); r2 = Math.max(r2, r[1]); } });
+    var dx = x1 - x2, dy = -H;
+    var strokes = G.strokes.map(function (s, k) { return rs[k][0] < sx ? s : s.map(function (q) { return [q[0] + dx, q[1] + dy]; }); });
+    return { parts: [{ d: G.parts[0].d, dx: 0, dy: 0 }, { d: G.parts[0].d, dx: dx, dy: dy }], adv: Math.max(r1, r2 + dx) + x1, strokes: strokes, rows: 2 };
+  }
   function draw(it) {
     var my = ++run, G = it.pair ? combine(it.pair) : M.glyphs[it.key];
     if (G.outline) G = { parts: [{ d: G.outline, dx: 0 }], adv: G.adv, strokes: G.strokes, fleches: G.fleches, numPos: G.numPos };
+    var rows = 1;
+    if (wrapOn) { var W2 = wrap2(G); if (W2) { G = W2; rows = 2; } }
     svg.innerHTML = "";
     svg.style.setProperty("--u", u);
     var VW = Math.max(1500 * u, G.adv + 300 * u), ox = -(VW - G.adv) / 2;  // cadre serré (Halet 06/12 : « trop petit pour écrire »)
-    svg.setAttribute("viewBox", ox + " " + (-TOP) + " " + VW + " " + H);
+    svg.setAttribute("viewBox", ox + " " + (-TOP) + " " + VW + " " + (H * rows));
     svg.setAttribute("aria-label", it.label);
     var root = el("g", { transform: "scale(1,-1)" }, svg);
     seyes(el("g", { "class": "seyes" }, root), ox, ox + VW);
+    if (rows === 2) seyes(el("g", { "class": "seyes", transform: "translate(0," + (-H) + ")" }, root), ox, ox + VW);
     var inkG;
     if (G.parts) {
       var id = "clip" + my, cp = el("clipPath", { id: id }, el("defs", {}, root));
       G.parts.forEach(function (pt) {
-        el("path", { d: pt.d, transform: "translate(" + pt.dx + ",0)" }, cp);
-        el("path", { d: pt.d, "class": "ghost", transform: "translate(" + pt.dx + ",0)" }, root);
+        el("path", { d: pt.d, transform: "translate(" + pt.dx + "," + (pt.dy || 0) + ")" }, cp);
+        el("path", { d: pt.d, "class": "ghost", transform: "translate(" + pt.dx + "," + (pt.dy || 0) + ")" }, root);
       });
       inkG = el("g", { "clip-path": "url(#" + id + ")", "class": "inkg" }, root);
     } else {
@@ -184,7 +202,8 @@
   $("#turn").addEventListener("click", function () {
     var on = this.getAttribute("aria-pressed") !== "true";
     this.setAttribute("aria-pressed", on); stage.classList.toggle("draw", on); $("#erase").hidden = !on;
-    if (on) { fit(); run++; var tp = svg.querySelector(".tip"); if (tp) tp.setAttribute("cx", -9999); } else draw(items[cur]);
+    wrapOn = on;
+    if (on) { draw(items[cur]); run++; var tp = svg.querySelector(".tip"); if (tp) tp.setAttribute("cx", -9999); requestAnimationFrame(fit); } else draw(items[cur]);
   });
   $("#erase").addEventListener("click", clearPad);
   window.addEventListener("resize", function () { if (stage.classList.contains("draw")) fit(); });
