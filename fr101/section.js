@@ -97,7 +97,7 @@
     if (G.outline) G = { parts: [{ d: G.outline, dx: 0 }], adv: G.adv, strokes: G.strokes, fleches: G.fleches, numPos: G.numPos };
     svg.innerHTML = "";
     svg.style.setProperty("--u", u);
-    var VW = Math.max(W, G.adv + 900 * u), ox = -(VW - G.adv) / 2;
+    var VW = Math.max(1500 * u, G.adv + 300 * u), ox = -(VW - G.adv) / 2;  // cadre serré (Halet 06/12 : « trop petit pour écrire »)
     svg.setAttribute("viewBox", ox + " " + (-TOP) + " " + VW + " " + H);
     svg.setAttribute("aria-label", it.label);
     var root = el("g", { transform: "scale(1,-1)" }, svg);
@@ -116,7 +116,7 @@
       inkG = el("g", { "class": "inkg" }, root);
     }
     var marks = el("g", { "class": "marks" }, root);
-    var th = M.thickness * (G.parts ? 1.6 : 0.9);
+    var th = M.thickness * (G.parts ? 1.15 : 0.9);  // Halet 06/12 : le trait reste sur le modèle
     var paths = G.strokes.map(function (s) {
       var p = el("path", { d: smooth(s), "class": "ink", "stroke-width": th }, inkG);
       var len = s.length > 1 ? p.getTotalLength() : 0;
@@ -150,7 +150,7 @@
     var i = 0;
     function next() {
       if (my !== run) return;
-      if (i >= paths.length) { tip.setAttribute("cx", -9999); return; }
+      if (i >= paths.length) { tip.setAttribute("cx", -9999); Array.prototype.forEach.call(svg.querySelectorAll(".ghost"), function (gp) { gp.classList.add("done"); }); return; }
       var P = paths[i++];
       if (P.len === 0) { P.el.setAttribute("r", th * 0.75); setTimeout(next, 350); return; }
       if (reduce) { P.el.style.strokeDashoffset = 0; next(); return; }

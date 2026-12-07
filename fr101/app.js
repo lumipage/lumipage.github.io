@@ -79,6 +79,13 @@
     var my = ++run, G = M.glyphs[ch];
     svg.innerHTML = "";
     svg.style.setProperty("--u", u);
+    // cadre serré sur le signe (Halet 06/12 : « C'est trop petit pour écrire ») : même échelle pour presque tous les signes,
+    // seules les majuscules les plus larges élargissent le cadre ; en haut et en bas, juste la place du signe et de ses numéros
+    var gh = -1e9, gl = 1e9;
+    G.strokes.forEach(function (st) { st.forEach(function (q) { gh = Math.max(gh, q[1]); gl = Math.min(gl, q[1]); }); });
+    (G.numPos || []).forEach(function (p) { if (p) { gh = Math.max(gh, p[1] + 80 * u); gl = Math.min(gl, p[1] - 80 * u); } });
+    TOP = Math.max(gh + M.thickness * 1.5, 2.25 * M.xHeight); BOT = Math.min(gl - M.thickness * 1.5, -0.55 * M.xHeight); H = TOP - BOT;
+    W = Math.max(1500 * u, G.adv + 300 * u);
     var ox = -(W - G.adv) / 2;
     svg.setAttribute("viewBox", ox + " " + (-TOP) + " " + W + " " + H);
     svg.setAttribute("aria-label", tr(/[0-9]/.test(ch) ? "digitLabel" : (ch !== ch.toLowerCase()) ? "upperLabel" : "letter", { c: ch }));
@@ -89,7 +96,7 @@
     el("path", { d: G.outline, "class": "ghost" }, root);
     var inkG = el("g", { "clip-path": "url(#" + id + ")" }, root);
     var marks = el("g", {}, root);
-    var th = M.thickness * 1.6;
+    var th = M.thickness * 1.15;  // trait juste un peu plus large que le gris : il reste sur le modèle même si le navigateur ignore la découpe (Halet 06/12)
     var paths = G.strokes.map(function (s) {
       var p = el("path", { d: smooth(s), "class": "ink", "stroke-width": th }, inkG);
       var len = s.length > 1 ? p.getTotalLength() : 0;
@@ -124,7 +131,7 @@
     var i = 0;
     function next() {
       if (my !== run) return;
-      if (i >= paths.length) { tip.setAttribute("cx", -9999); return; }
+      if (i >= paths.length) { tip.setAttribute("cx", -9999); Array.prototype.forEach.call(svg.querySelectorAll(".ghost"), function (gp) { gp.classList.add("done"); }); return; }
       var P = paths[i++];
       if (P.len === 0) { P.el.setAttribute("r", th * 0.75); setTimeout(next, 350); return; }
       if (reduce) { P.el.style.strokeDashoffset = 0; next(); return; }

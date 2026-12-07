@@ -36,3 +36,6 @@
 /* nom de l'élément au-dessus du dessin, jamais par-dessus le tracé (écart Vitrine du 02/12) */
 #sec-title ~ .stage { display: flex; flex-direction: column; }
 #sec-title ~ .stage .big { position: static; order: -1; align-self: flex-end; padding: 6px 14px 0; font-size: 18px; line-height: 1.2; }
+
+/* fin du tracé : la lettre modèle prend la couleur de l'encre (plus de petits bords gris) */
+.ghost.done { fill: var(--ink, #1E3A8A); transition: fill .25s; }
