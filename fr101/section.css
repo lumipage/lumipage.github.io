@@ -39,3 +39,4 @@
 
 /* fin du tracé : la lettre modèle prend la couleur de l'encre (plus de petits bords gris) */
 .ghost.done { fill: var(--ink, #1E3A8A); transition: fill .25s; }
+

@@ -14,7 +14,9 @@
     var d = "M" + p[0][0] + " " + p[0][1];
     for (var i = 0; i < p.length - 1; i++) {
       var p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
-      d += " C" + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + " " + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + " " + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + " " + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + " " + p2[0] + " " + p2[1];
+      var sl = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 3, t1 = [(p2[0] - p0[0]) / 6, (p2[1] - p0[1]) / 6], t2 = [(p3[0] - p1[0]) / 6, (p3[1] - p1[1]) / 6];
+      var k1 = Math.min(1, sl / (Math.hypot(t1[0], t1[1]) || 1)), k2 = Math.min(1, sl / (Math.hypot(t2[0], t2[1]) || 1));
+      d += " C" + (p1[0] + t1[0] * k1).toFixed(1) + " " + (p1[1] + t1[1] * k1).toFixed(1) + " " + (p2[0] - t2[0] * k2).toFixed(1) + " " + (p2[1] - t2[1] * k2).toFixed(1) + " " + p2[0] + " " + p2[1];
     }
     return d;
   }
@@ -98,7 +100,7 @@
     if (tries === 0) score++;
     say(tries === 0 ? "Parfait, du premier coup !" : "Bien joué !");
     var G = cur.G, id = "clipj" + round;
-    el("path", { d: G.outline }, el("clipPath", { id: id }, el("defs", {}, cur.root)));
+    el("path", { d: G.outline }, el("clipPath", { id: id }, el("defs", {}, svg)));
     var inkG = el("g", { "clip-path": "url(#" + id + ")" }, cur.root), i = 0;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function next() {

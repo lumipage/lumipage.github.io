@@ -24,7 +24,10 @@
     var d = "M" + p[0][0] + " " + p[0][1];
     for (var i = 0; i < p.length - 1; i++) {
       var p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
-      var c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      // poignées bornées au tiers du segment : la courbe ne dépasse plus aux pointes ni au bout des longs traits droits (J, 08/12)
+      var sl = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 3, t1 = [(p2[0] - p0[0]) / 6, (p2[1] - p0[1]) / 6], t2 = [(p3[0] - p1[0]) / 6, (p3[1] - p1[1]) / 6];
+      var k1 = Math.min(1, sl / (Math.hypot(t1[0], t1[1]) || 1)), k2 = Math.min(1, sl / (Math.hypot(t2[0], t2[1]) || 1));
+      var c1 = [p1[0] + t1[0] * k1, p1[1] + t1[1] * k1], c2 = [p2[0] - t2[0] * k2, p2[1] - t2[1] * k2];
       d += " C" + c1[0].toFixed(1) + " " + c1[1].toFixed(1) + " " + c2[0].toFixed(1) + " " + c2[1].toFixed(1) + " " + p2[0] + " " + p2[1];
     }
     return d;
@@ -113,6 +116,7 @@
     var rows = 1;
     if (wrapOn) { var W2 = wrap2(G); if (W2) { G = W2; rows = 2; } }
     svg.innerHTML = "";
+    stage.classList.toggle("noghost", !G.parts);  // échauffement : pas de lettre grise, on garde les pointillés en mode À toi
     svg.style.setProperty("--u", u);
     var VW = Math.max(1500 * u, G.adv + 300 * u), ox = -(VW - G.adv) / 2;  // cadre serré (Halet 06/12 : « trop petit pour écrire »)
     svg.setAttribute("viewBox", ox + " " + (-TOP) + " " + VW + " " + (H * rows));
@@ -122,7 +126,7 @@
     if (rows === 2) seyes(el("g", { "class": "seyes", transform: "translate(0," + (-H) + ")" }, root), ox, ox + VW);
     var inkG;
     if (G.parts) {
-      var id = "clip" + my, cp = el("clipPath", { id: id }, el("defs", {}, root));
+      var id = "clip" + my, cp = el("clipPath", { id: id }, el("defs", {}, svg));
       G.parts.forEach(function (pt) {
         el("path", { d: pt.d, transform: "translate(" + pt.dx + "," + (pt.dy || 0) + ")" }, cp);
         el("path", { d: pt.d, "class": "ghost", transform: "translate(" + pt.dx + "," + (pt.dy || 0) + ")" }, root);
@@ -134,7 +138,7 @@
       inkG = el("g", { "class": "inkg" }, root);
     }
     var marks = el("g", { "class": "marks" }, root);
-    var th = M.thickness * (G.parts ? 1.15 : 0.9);  // Halet 06/12 : le trait reste sur le modèle
+    var th = M.thickness * (G.parts ? 1.0 : 0.9);  // Halet 06/12 : le trait reste sur le modèle
     var paths = G.strokes.map(function (s) {
       var p = el("path", { d: smooth(s), "class": "ink", "stroke-width": th }, inkG);
       var len = s.length > 1 ? p.getTotalLength() : 0;
@@ -188,15 +192,15 @@
     Array.prototype.forEach.call(document.querySelectorAll(".chips button"), function (b) { b.setAttribute("aria-current", +b.dataset.i === cur ? "true" : "false"); });
   }
 
-  var ctx2 = canvas.getContext("2d"), drawing = false, last = null;
+  var ctx2 = canvas.getContext("2d"), drawing = false, last = null, mid = null;
   function fit() { var r = stage.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; canvas.width = r.width * dpr; canvas.height = r.height * dpr; ctx2.setTransform(dpr, 0, 0, dpr, 0, 0); }
   function clearPad() { ctx2.clearRect(0, 0, canvas.width, canvas.height); }
   function pos(e) { var r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-  canvas.addEventListener("pointerdown", function (e) { drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId); e.preventDefault(); });
+  canvas.addEventListener("pointerdown", function (e) { drawing = true; last = pos(e); mid = last; canvas.setPointerCapture(e.pointerId); e.preventDefault(); });
   canvas.addEventListener("pointermove", function (e) {
     if (!drawing) return; var p = pos(e), r = stage.getBoundingClientRect(), vb = svg.viewBox.baseVal;
-    ctx2.strokeStyle = "#1E3A8A"; ctx2.lineCap = "round"; ctx2.lineJoin = "round"; ctx2.lineWidth = r.width / (vb && vb.width || W) * M.thickness * 1.3;
-    ctx2.beginPath(); ctx2.moveTo(last[0], last[1]); ctx2.lineTo(p[0], p[1]); ctx2.stroke(); last = p; e.preventDefault();
+    ctx2.strokeStyle = "#1E3A8A"; ctx2.lineCap = "round"; ctx2.lineJoin = "round"; var cm = svg.getScreenCTM(); ctx2.lineWidth = Math.max(4, (cm ? Math.abs(cm.a) : r.width / W) * M.thickness * 0.6);
+    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; if (!evs.length) evs = [e]; evs.forEach(function (ev) { var q = pos(ev), m = [(last[0] + q[0]) / 2, (last[1] + q[1]) / 2]; ctx2.beginPath(); ctx2.moveTo(mid[0], mid[1]); ctx2.quadraticCurveTo(last[0], last[1], m[0], m[1]); ctx2.stroke(); mid = m; last = q; }); e.preventDefault();
   });
   ["pointerup", "pointercancel"].forEach(function (t) { canvas.addEventListener(t, function () { drawing = false; }); });
   $("#turn").addEventListener("click", function () {

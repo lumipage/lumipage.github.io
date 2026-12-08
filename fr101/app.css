@@ -70,3 +70,12 @@ h2 { font-size: 18px; margin: 22px 2px 8px; }
 
 /* fin du tracé : la lettre modèle prend la couleur de l'encre (plus de petits bords gris) */
 .ghost.done { fill: var(--ink, #1E3A8A); transition: fill .25s; }
+
+/* 08/12 (défauts 4, 5, 9) : la page défile hors mode À toi ; le dessin tient dans l'écran avec les boutons ;
+   en mode À toi, le modèle reste visible en gris clair plein sous le doigt */
+.stage { touch-action: pan-y; }
+.stage.draw { touch-action: none; }
+.stage svg { max-height: calc(100vh - 290px); max-height: calc(100svh - 290px); min-height: 260px; }
+.stage.draw svg .ghost { visibility: visible !important; fill: #D9DDEC !important; }
+.stage.draw svg .ink, .stage.draw svg .inkg, .stage.draw svg g[clip-path], .stage.draw svg .dots { visibility: hidden !important; }
+.stage.draw.noghost svg .ink, .stage.draw.noghost svg .inkg, .stage.draw.noghost svg .dots { visibility: visible !important; }
