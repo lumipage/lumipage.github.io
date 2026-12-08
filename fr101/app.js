@@ -36,18 +36,7 @@
         best = null;
       }
     }
-    // sommet des grandes boucles (b, f, h, k, l en haut ; f, g, j, y en bas) : le crayon fait demi-tour pour refermer la boucle
-    var xh = M.xHeight || 960, ys = [];
-    for (var l2 = 0; l2 <= Lt; l2 += st) ys.push([l2, at(l2)]);
-    for (var n = 1; n < ys.length - 1; n++) {
-      var y0 = ys[n - 1][1][1], y1 = ys[n][1][1], y2 = ys[n + 1][1][1], top = y1 > 1.3 * xh && y1 >= y0 && y1 > y2, bot = y1 < -0.3 * xh && y1 <= y0 && y1 < y2;
-      if (!top && !bot) continue;
-      var L0 = ys[n][0], ok = false;
-      for (var xa = L0 + 2 * th; xa <= Math.min(Lt, L0 + 22 * th) && !ok; xa += st) { var qa = at(xa); for (var ya = Math.max(0, L0 - 22 * th); ya <= L0 - 2 * th; ya += st) { var ra = at(ya); if (Math.hypot(qa[0] - ra[0], qa[1] - ra[1]) < 2.2 * th) { ok = true; break; } } }
-      if (!ok || R.some(function (z) { return Math.abs(z.l * Lt - L0) < 4 * th; })) continue;
-      var nb = at(L0 + 3 * th), dd = [nb[0] - ys[n][1][0], nb[1] - ys[n][1][1]], nn = Math.hypot(dd[0], dd[1]) || 1;
-      R.push({ l: L0 / Lt, p: ys[n][1], d: [dd[0] / nn, dd[1] / nn] });
-    }
+    // pas de pause au sommet des boucles (b, f, l...) : ce n'est pas un retour en arrière (Halet 08/12 15 h 58)
     return R.sort(function (a, b) { return a.l - b.l; });
   }
   function smooth(p) {
