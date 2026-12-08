@@ -16,6 +16,40 @@
   var svg = $("#stage-svg"), canvas = $("#pad"), stage = $("#stage");
 
   // courbe lisse passant par les points (Catmull-Rom)
+  // retours du crayon (geste officiel : on revient sur le trait ou on ferme une boucle) : petite pause et flèche (Pilotage 08/12 15 h 17)
+  function turnsOf(s, th) {
+    if (s.length < 3) return [];
+    var c = [0]; for (var i = 1; i < s.length; i++) c.push(c[i - 1] + Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]));
+    var Lt = c[c.length - 1], st = 20, R = [];
+    function at(l) { l = Math.max(0, Math.min(Lt, l)); for (var j = 1; j < c.length; j++) if (c[j] >= l) { var f = c[j] > c[j - 1] ? (l - c[j - 1]) / (c[j] - c[j - 1]) : 0; return [s[j - 1][0] + (s[j][0] - s[j - 1][0]) * f, s[j - 1][1] + (s[j][1] - s[j - 1][1]) * f]; } return s[s.length - 1]; }
+    var W = 2.2 * th, best = null;
+    for (var l = W; l <= Lt - W; l += st) {
+      var p = at(l), a = at(l - W), b = at(l + W), d1 = [p[0] - a[0], p[1] - a[1]], d2 = [b[0] - p[0], b[1] - p[1]];
+      var n1 = Math.hypot(d1[0], d1[1]) || 1, n2 = Math.hypot(d2[0], d2[1]) || 1, dot = (d1[0] * d2[0] + d1[1] * d2[1]) / n1 / n2;
+      if (dot < -0.6) { if (!best || dot < best.dot) best = { dot: dot, l: l, p: p, d: [d2[0] / n2, d2[1] / n2] }; continue; }
+      if (best) {
+        // gardé seulement si le crayon revient vraiment près de ce qu'il a déjà tracé (repassage ou boucle qui se ferme)
+        // grandes boucles (b, f, h, k, l, g, j, y) : la boucle se ferme plus loin, on regarde plus loin
+        var xh = M.xHeight || 960, tall = best.p[1] > 1.3 * xh || best.p[1] < -0.3 * xh, span = (tall ? 22 : 12) * th, back = false;
+        for (var x = best.l + W; x <= Math.min(Lt, best.l + span) && !back; x += st) { var q = at(x); for (var y = Math.max(0, best.l - span); y <= best.l - W; y += st) { var r = at(y); if (Math.hypot(q[0] - r[0], q[1] - r[1]) < 0.5 * th) { back = true; break; } } }
+        if (back && (!R.length || best.l - R[R.length - 1].l > 4 * th)) R.push({ l: best.l / Lt, p: best.p, d: best.d });
+        best = null;
+      }
+    }
+    // sommet des grandes boucles (b, f, h, k, l en haut ; f, g, j, y en bas) : le crayon fait demi-tour pour refermer la boucle
+    var xh = M.xHeight || 960, ys = [];
+    for (var l2 = 0; l2 <= Lt; l2 += st) ys.push([l2, at(l2)]);
+    for (var n = 1; n < ys.length - 1; n++) {
+      var y0 = ys[n - 1][1][1], y1 = ys[n][1][1], y2 = ys[n + 1][1][1], top = y1 > 1.3 * xh && y1 >= y0 && y1 > y2, bot = y1 < -0.3 * xh && y1 <= y0 && y1 < y2;
+      if (!top && !bot) continue;
+      var L0 = ys[n][0], ok = false;
+      for (var xa = L0 + 2 * th; xa <= Math.min(Lt, L0 + 22 * th) && !ok; xa += st) { var qa = at(xa); for (var ya = Math.max(0, L0 - 22 * th); ya <= L0 - 2 * th; ya += st) { var ra = at(ya); if (Math.hypot(qa[0] - ra[0], qa[1] - ra[1]) < 2.2 * th) { ok = true; break; } } }
+      if (!ok || R.some(function (z) { return Math.abs(z.l * Lt - L0) < 4 * th; })) continue;
+      var nb = at(L0 + 3 * th), dd = [nb[0] - ys[n][1][0], nb[1] - ys[n][1][1]], nn = Math.hypot(dd[0], dd[1]) || 1;
+      R.push({ l: L0 / Lt, p: ys[n][1], d: [dd[0] / nn, dd[1] / nn] });
+    }
+    return R.sort(function (a, b) { return a.l - b.l; });
+  }
   function smooth(p) {
     if (p.length === 1) return "M" + p[0][0] + " " + p[0][1];
     var d = "M" + p[0][0] + " " + p[0][1];
@@ -138,11 +172,19 @@
       var P = paths[i++];
       if (P.len === 0) { P.el.setAttribute("r", th * 0.75); setTimeout(next, 350); return; }
       if (reduce) { P.el.style.strokeDashoffset = 0; next(); return; }
-      var t0 = null, dur = P.len / speed * 1000;
+      var t0 = null, dur = P.len / speed * 1000, TU = P.turns || (P.turns = turnsOf(P.pts, M.thickness)), ti = 0, PAUSE = slow ? 700 : 450;
       function step(ts) {
         if (my !== run) return;
         if (!t0) t0 = ts;
-        var k = Math.min(1, (ts - t0) / dur), l = P.len * k, pt = P.el.getPointAtLength(l);
+        var k = Math.min(1, (ts - t0) / dur);
+        if (ti < TU.length && k >= TU[ti].l) {
+          k = TU[ti].l; var T = TU[ti++], ax = T.p[0] + T.d[0] * 150 * u, ay = T.p[1] + T.d[1] * 150 * u, hx = T.d[0], hy = T.d[1], px = -hy, py = hx;
+          var ta = el("path", { d: "M" + (T.p[0] + hx * 40 * u) + " " + (T.p[1] + hy * 40 * u) + " L" + ax + " " + ay + " M" + (ax - (hx * 55 - px * 45) * u) + " " + (ay - (hy * 55 - py * 45) * u) + " L" + ax + " " + ay + " L" + (ax - (hx * 55 + px * 45) * u) + " " + (ay - (hy * 55 + py * 45) * u), "class": "arrow turn" }, marks);
+          var l0 = P.len * k, p0 = P.el.getPointAtLength(l0); P.el.style.strokeDashoffset = P.len - l0; tip.setAttribute("cx", p0.x); tip.setAttribute("cy", p0.y);
+          setTimeout(function () { if (my !== run) return; t0 += PAUSE; requestAnimationFrame(step); setTimeout(function () { ta.remove(); }, 500); }, PAUSE);
+          return;
+        }
+        var l = P.len * k, pt = P.el.getPointAtLength(l);
         P.el.style.strokeDashoffset = P.len - l;
         tip.setAttribute("cx", pt.x); tip.setAttribute("cy", pt.y);
         if (k < 1) requestAnimationFrame(step); else setTimeout(next, 380);
