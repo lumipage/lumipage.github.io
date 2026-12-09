@@ -225,7 +225,7 @@
     });
   }
 
-  fetch("../models/" + LANG + ".json?v=d0912g").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) {
+  fetch("../models/" + LANG + ".json?v=d0912h").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) {
     M = m;
     u = M.unitsPerEm / 1000;
     var hi = -1e9, lo = 1e9, wide = 0;
