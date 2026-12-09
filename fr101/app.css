@@ -79,3 +79,4 @@ h2 { font-size: 18px; margin: 22px 2px 8px; }
 .stage.draw svg .ghost { visibility: visible !important; fill: #D9DDEC !important; }
 .stage.draw svg .ink, .stage.draw svg .inkg, .stage.draw svg g[clip-path], .stage.draw svg .dots { visibility: hidden !important; }
 .stage.draw.noghost svg .ink, .stage.draw.noghost svg .inkg, .stage.draw.noghost svg .dots { visibility: visible !important; }
+.stage.tall svg { max-height: calc(100vh - 215px); max-height: calc(100svh - 215px); }

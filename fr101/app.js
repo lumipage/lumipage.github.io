@@ -104,6 +104,7 @@
   function draw(ch) {
     var my = ++run, G = M.glyphs[ch];
     svg.innerHTML = "";
+    stage.classList.toggle("tall", !!G.tall);  // Y : signe très haut (jambage), on lui laisse plus de hauteur pour garder sa taille (Halet 09/12)
     svg.style.setProperty("--u", u);
     // cadre serré sur le signe (Halet 06/12 : « C'est trop petit pour écrire ») : même échelle pour presque tous les signes,
     // seules les majuscules les plus larges élargissent le cadre ; en haut et en bas, juste la place du signe et de ses numéros
