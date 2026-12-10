@@ -13,4 +13,8 @@ Fichier pris : l'extrait public mp3 128 kb/s de Freesound (cdn.freesound.org), c
 | 25-edimbourg.mp3 | 25 Édimbourg (validé, en ligne) | https://freesound.org/s/750542/ « Edinburgh Bagpiper » | loup_sakurafu | Royal Mile, Édimbourg, 2024 | CC0 1.0 | 20 s à 65 s |
 | 37-islande.mp3 | 37 Islande | https://freesound.org/s/690223/ « Ambiance_Waterfall_Big_Skogafoss_Far_Loop_Stereo_02.wav » | Nox_Sound | Skógafoss, Islande | CC0 1.0 | entier (30 s, boucle d'origine) |
 
-Écartés car pas CC0 : 329630 et 320516 (Kyoto, CC BY), 462757 (cloche Ohara, CC BY), 27508 (Arashiyama, Sampling+), 152570 et 42802 (cornemuses, CC BY), 263878 (geyser Islande, CC BY), 157165 (samba, CC BY), 172460 (accordéon, CC BY et enregistré aux Pays-Bas).
+| 22-lisbonne.mp3 | 22 Lisbonne (SANS musique : pas de fado CC0 trouvé) | https://freesound.org/s/776254/ « AMB-Evening…Alfama,Lisbon » | soundandmelodies | Alfama, Lisbonne, 2022 | CC0 1.0 (vérifié 10/12) | 100 s à 145 s |
+| 23-marrakech.mp3 | 23 Marrakech (SANS musique nette) | https://freesound.org/s/520234/ « Jamaa El Fna Marrakesh Wide 5.1 » | blaukreuz | Jemaa el-Fna, Marrakech | CC0 1.0 (vérifié 10/12) | 40 s à 85 s |
+| 26-bali.mp3 | 26 Bali (AVEC musique : gamelan) | https://freesound.org/s/48265/ « Bali Xylophone 2.aiff » | thedialogueproject | Badung, Bali | CC0 1.0 (vérifié 10/12) | 40 s à 85 s |
+
+Écartés car pas CC0 : 712632 (jazz, BY), 499648 (flamenco Séville, BY), 203364 (Bali, BY), 52340 (Lisbonne, BY-NC), 94182 et 218037 (Andes, BY-NC), 222552 (koto, BY-NC), 329630 et 320516 (Kyoto, CC BY), 462757 (cloche Ohara, CC BY), 27508 (Arashiyama, Sampling+), 152570 et 42802 (cornemuses, CC BY), 263878 (geyser Islande, CC BY), 157165 (samba, CC BY), 172460 (accordéon, CC BY et enregistré aux Pays-Bas).
