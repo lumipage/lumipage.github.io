@@ -34,7 +34,7 @@
       var me = { stop: function () { me.dead = true; if (me.src) try { me.src.stop(); } catch (e) {} }, setVolume: function (v) { g.gain.value = v; } };
       var go = function (b) { if (me.dead) return; var s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(g); s.start(); me.src = s; };
       if (buf) go(buf);
-      else fetch("../../sons/" + R.f + ".mp3?v=1").then(function (r) { return r.arrayBuffer(); })
+      else fetch("../../sons/" + R.f + ".mp3?v=2").then(function (r) { return r.arrayBuffer(); })
         .then(function (a) { return new Promise(function (ok, ko) { ctx.decodeAudioData(a, ok, ko); }); })
         .then(function (b) { buf = b; go(b); })
         .catch(function () { if (amb === me) { amb = null; setPlay(false); } });
