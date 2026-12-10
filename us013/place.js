@@ -20,15 +20,31 @@
     $("#d-of").textContent = tr("destOf", { n: n });
     $("#d-name").textContent = d.name[LANG];
     $("#d-level").textContent = T.levels[d.lvl];
-    $("#d-hear").textContent = d.mix.map(function (k) { return S[k]; }).join(", ");
+    var R = (window.REAL || {})[n];
+    $("#d-hear").textContent = R ? R.hear[LANG] : d.mix.map(function (k) { return S[k]; }).join(", ");
+    if (R) { var ml = document.querySelector('[data-t="madeLive"]'); if (ml) ml.textContent = tr("realRec"); }
 
-    // ambiance
-    var amb = null, play = $("#d-play"), vol = $("#d-vol");
-    function setPlay(on) { play.setAttribute("aria-pressed", on ? "true" : "false"); $("#d-play-label").textContent = tr(on ? "stopAmb" : "playAmb"); }
+    // ambiance : vrai son enregistré (sons.js) en boucle sans coupure, sinon l'ambiance composée (ambient.js)
+    var amb = null, play = $("#d-play"), vol = $("#d-vol"), ctx = null, buf = null;
+    function setPlay(on) { play.setAttribute("aria-pressed", on ? "true" : "false"); $("#d-play-label").textContent = R ? (on ? tr("stopAmb") : R.lab[LANG]) : tr(on ? "stopAmb" : "playAmb"); }
+    function realStart() {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.resume) ctx.resume();
+      var g = ctx.createGain(); g.gain.value = +vol.value; g.connect(ctx.destination);
+      var me = { stop: function () { me.dead = true; if (me.src) try { me.src.stop(); } catch (e) {} }, setVolume: function (v) { g.gain.value = v; } };
+      var go = function (b) { if (me.dead) return; var s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(g); s.start(); me.src = s; };
+      if (buf) go(buf);
+      else fetch("../../sons/" + R.f + ".mp3?v=1").then(function (r) { return r.arrayBuffer(); })
+        .then(function (a) { return new Promise(function (ok, ko) { ctx.decodeAudioData(a, ok, ko); }); })
+        .then(function (b) { buf = b; go(b); })
+        .catch(function () { if (amb === me) { amb = null; setPlay(false); } });
+      return me;
+    }
     play.addEventListener("click", function () {
       if (amb) { amb.stop(); amb = null; setPlay(false); return; }
       try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
-      amb = window.Ambient(d.mix); amb.setVolume(+vol.value); if (amb.ctx.resume) amb.ctx.resume();
+      if (R) { amb = realStart(); }
+      else { amb = window.Ambient(d.mix); amb.setVolume(+vol.value); if (amb.ctx.resume) amb.ctx.resume(); }
       setPlay(true);
     });
     vol.addEventListener("input", function () { if (amb) amb.setVolume(+vol.value); });

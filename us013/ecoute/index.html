@@ -28,20 +28,18 @@
 <script>
 var S = [
  {f:"01-paris", fr:"Écouter l’ambiance de Paris", en:"Listen to the sounds of Paris", de:"Klänge von Paris anhören", es:"Escuchar el ambiente de París", it:"Ascolta l’atmosfera di Parigi",
-  h:"Paris (n° 1)", what:"Accordéon dans la rue, près du Centre Pompidou, passants.", id:"131481", by:"lmartins", lieu:"Paris, 2011"},
+  h:"Paris (n° 1), VALIDÉ", what:"Accordéon dans la rue, près du Centre Pompidou, passants.", id:"131481", by:"lmartins", lieu:"Paris, 2011"},
  {f:"03-kyoto", fr:"Écouter l’ambiance de Kyoto", en:"Listen to the sounds of Kyoto", de:"Klänge von Kyoto anhören", es:"Escuchar el ambiente de Kioto", it:"Ascolta l’atmosfera di Kyoto",
-  h:"Kyoto (n° 3), choix A", what:"Oiseaux le matin et grosse cloche de temple (au début, puis à chaque tour de boucle).", id:"514135", by:"earthmonkey1", lieu:"Japon, préfecture de Yamanashi (PAS Kyoto)",
-  note:"Choix A : la cloche de temple s’entend bien, mais l’enregistrement n’est pas fait à Kyoto. Je n’ai trouvé aucune cloche de temple enregistrée à Kyoto en CC0."},
- {f:"03-kyoto-b", fr:"Écouter l’ambiance de Kyoto", en:"Listen to the sounds of Kyoto", de:"Klänge von Kyoto anhören", es:"Escuchar el ambiente de Kioto", it:"Ascolta l’atmosfera di Kyoto",
-  h:"Kyoto (n° 3), choix B", what:"Sanctuaire du parc Maruyama : oiseaux, passants.", id:"390290", by:"pflanigan", lieu:"Kyoto, 2016",
-  note:"Choix B : vraiment Kyoto, mais sans cloche nette."},
+  h:"Kyoto (n° 3), REFAIT 10/12", what:"Koto (cithare japonaise) joué au Japon, avec dessous les oiseaux et les passants du sanctuaire Maruyama à Kyoto.", id:"365242", by:"RutgerMuller (koto, Kashiwa, Japon) et pflanigan (Maruyama, Kyoto, Freesound 390290)", lieu:"Japon",
+  note:"Deux vrais enregistrements CC0 mélangés. Le koto n’est pas enregistré à Kyoto mais au Japon (Chiba) : je n’ai trouvé aucune musique japonaise CC0 enregistrée à Kyoto."},
  {f:"05-rio", fr:"Écouter l’ambiance de Rio de Janeiro", en:"Listen to the sounds of Rio de Janeiro", de:"Klänge von Rio de Janeiro anhören", es:"Escuchar el ambiente de Río de Janeiro", it:"Ascolta l’atmosfera di Rio de Janeiro",
-  h:"Rio de Janeiro (n° 5)", what:"Plage d’Ipanema : saxophone, vendeurs, passants, vagues.", id:"410432", by:"felix.blume", lieu:"Rio de Janeiro, 2017",
+  h:"Rio de Janeiro (n° 5), VALIDÉ", what:"Plage d’Ipanema : saxophone, vendeurs, passants, vagues.", id:"410432", by:"felix.blume", lieu:"Rio de Janeiro, 2017",
   note:"Pas de samba : je n’ai trouvé aucune samba enregistrée à Rio en CC0."},
  {f:"25-edimbourg", fr:"Écouter l’ambiance d’Édimbourg", en:"Listen to the sounds of Edinburgh", de:"Klänge von Edinburgh anhören", es:"Escuchar el ambiente de Edimburgo", it:"Ascolta l’atmosfera di Edimburgo",
-  h:"Édimbourg (n° 25)", what:"Joueur de cornemuse sur le Royal Mile.", id:"750542", by:"loup_sakurafu", lieu:"Édimbourg, 2024"},
+  h:"Édimbourg (n° 25), VALIDÉ", what:"Joueur de cornemuse sur le Royal Mile.", id:"750542", by:"loup_sakurafu", lieu:"Édimbourg, 2024"},
  {f:"37-islande", fr:"Écouter l’ambiance de l’Islande", en:"Listen to the sounds of Iceland", de:"Klänge von Island anhören", es:"Escuchar el ambiente de Islandia", it:"Ascolta l’atmosfera dell’Islanda",
-  h:"Islande (n° 37)", what:"Cascade de Skógafoss (celle du dessin du livre), de loin.", id:"690223", by:"Nox_Sound", lieu:"Skógafoss, Islande"}
+  h:"Islande (n° 37), PAS ENCORE REFAIT", what:"Cascade de Skógafoss (celle du dessin du livre), de loin.", id:"690223", by:"Nox_Sound", lieu:"Skógafoss, Islande",
+  note:"Toujours sans musique : je n’ai pas encore trouvé de musique islandaise en CC0 (voir le message du 10/12)."}
 ];
 var ctx = null, cur = null, curBtn = null, bufs = {};
 function stop() { if (cur) { try { cur.stop(); } catch (e) {} cur = null; } if (curBtn) { curBtn.setAttribute("aria-pressed", "false"); curBtn = null; } }
@@ -53,7 +51,7 @@ function play(s, btn) {
   btn.setAttribute("aria-pressed", "true"); curBtn = btn;
   var go = function (b) { if (curBtn !== btn) return; var n = ctx.createBufferSource(); n.buffer = b; n.loop = true; n.connect(ctx.destination); n.start(); cur = n; };
   if (bufs[s.f]) return go(bufs[s.f]);
-  fetch("../sons/" + s.f + ".mp3").then(function (r) { return r.arrayBuffer(); })
+  fetch("../sons/" + s.f + ".mp3?v=2").then(function (r) { return r.arrayBuffer(); })
     .then(function (a) { return new Promise(function (ok, ko) { ctx.decodeAudioData(a, ok, ko); }); })
     .then(function (b) { bufs[s.f] = b; go(b); })
     .catch(function () { stop(); });
