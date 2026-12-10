@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#E8EDE7">
+<link rel="icon" href="data:,">
+<title>Écoute des ambiances (à valider)</title>
+<link rel="stylesheet" href="../app.css?v=2081e8b9">
+<style>
+  .card { background: var(--cell); border: 1.5px solid var(--ink); border-radius: var(--radius-m); padding: 12px; margin: 14px 0; }
+  .card h2 { margin: 0 0 8px; font-size: 20px; }
+  .play { width: 100%; }
+  .langs { font-size: 14px; color: var(--ink-soft); margin: 8px 0 6px; }
+  .src { font-size: 13px; color: var(--ink-soft); margin: 4px 0 0; }
+  .src a { color: var(--ink-soft); }
+  .note { font-size: 14px; background: var(--gate-soft); border-radius: var(--radius-s); padding: 6px 8px; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<!-- Page de validation (non imprimée, à garder) : vrais sons US-013, licence CC0 vérifiée fichier par fichier (sons/SOURCES.md). -->
+<main class="wrap">
+  <h1>Ambiances : vrais sons à valider</h1>
+  <p>Vrais enregistrements, licence CC0 (domaine public), même volume, en boucle. Le gros bouton est celui qui ira sur chaque page de destination, dans sa langue.</p>
+  <div id="list"></div>
+</main>
+<script>
+var S = [
+ {f:"01-paris", fr:"Écouter l’ambiance de Paris", en:"Listen to the sounds of Paris", de:"Klänge von Paris anhören", es:"Escuchar el ambiente de París", it:"Ascolta l’atmosfera di Parigi",
+  h:"Paris (n° 1)", what:"Accordéon dans la rue, près du Centre Pompidou, passants.", id:"131481", by:"lmartins", lieu:"Paris, 2011"},
+ {f:"03-kyoto", fr:"Écouter l’ambiance de Kyoto", en:"Listen to the sounds of Kyoto", de:"Klänge von Kyoto anhören", es:"Escuchar el ambiente de Kioto", it:"Ascolta l’atmosfera di Kyoto",
+  h:"Kyoto (n° 3), choix A", what:"Oiseaux le matin et grosse cloche de temple (au début, puis à chaque tour de boucle).", id:"514135", by:"earthmonkey1", lieu:"Japon, préfecture de Yamanashi (PAS Kyoto)",
+  note:"Choix A : la cloche de temple s’entend bien, mais l’enregistrement n’est pas fait à Kyoto. Je n’ai trouvé aucune cloche de temple enregistrée à Kyoto en CC0."},
+ {f:"03-kyoto-b", fr:"Écouter l’ambiance de Kyoto", en:"Listen to the sounds of Kyoto", de:"Klänge von Kyoto anhören", es:"Escuchar el ambiente de Kioto", it:"Ascolta l’atmosfera di Kyoto",
+  h:"Kyoto (n° 3), choix B", what:"Sanctuaire du parc Maruyama : oiseaux, passants.", id:"390290", by:"pflanigan", lieu:"Kyoto, 2016",
+  note:"Choix B : vraiment Kyoto, mais sans cloche nette."},
+ {f:"05-rio", fr:"Écouter l’ambiance de Rio de Janeiro", en:"Listen to the sounds of Rio de Janeiro", de:"Klänge von Rio de Janeiro anhören", es:"Escuchar el ambiente de Río de Janeiro", it:"Ascolta l’atmosfera di Rio de Janeiro",
+  h:"Rio de Janeiro (n° 5)", what:"Plage d’Ipanema : saxophone, vendeurs, passants, vagues.", id:"410432", by:"felix.blume", lieu:"Rio de Janeiro, 2017",
+  note:"Pas de samba : je n’ai trouvé aucune samba enregistrée à Rio en CC0."},
+ {f:"25-edimbourg", fr:"Écouter l’ambiance d’Édimbourg", en:"Listen to the sounds of Edinburgh", de:"Klänge von Edinburgh anhören", es:"Escuchar el ambiente de Edimburgo", it:"Ascolta l’atmosfera di Edimburgo",
+  h:"Édimbourg (n° 25)", what:"Joueur de cornemuse sur le Royal Mile.", id:"750542", by:"loup_sakurafu", lieu:"Édimbourg, 2024"},
+ {f:"37-islande", fr:"Écouter l’ambiance de l’Islande", en:"Listen to the sounds of Iceland", de:"Klänge von Island anhören", es:"Escuchar el ambiente de Islandia", it:"Ascolta l’atmosfera dell’Islanda",
+  h:"Islande (n° 37)", what:"Cascade de Skógafoss (celle du dessin du livre), de loin.", id:"690223", by:"Nox_Sound", lieu:"Skógafoss, Islande"}
+];
+var ctx = null, cur = null, curBtn = null, bufs = {};
+function stop() { if (cur) { try { cur.stop(); } catch (e) {} cur = null; } if (curBtn) { curBtn.setAttribute("aria-pressed", "false"); curBtn = null; } }
+function play(s, btn) {
+  if (curBtn === btn) { stop(); return; }
+  stop();
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === "suspended") ctx.resume();
+  btn.setAttribute("aria-pressed", "true"); curBtn = btn;
+  var go = function (b) { if (curBtn !== btn) return; var n = ctx.createBufferSource(); n.buffer = b; n.loop = true; n.connect(ctx.destination); n.start(); cur = n; };
+  if (bufs[s.f]) return go(bufs[s.f]);
+  fetch("../sons/" + s.f + ".mp3").then(function (r) { return r.arrayBuffer(); })
+    .then(function (a) { return new Promise(function (ok, ko) { ctx.decodeAudioData(a, ok, ko); }); })
+    .then(function (b) { bufs[s.f] = b; go(b); })
+    .catch(function () { stop(); });
+}
+var L = document.getElementById("list");
+S.forEach(function (s) {
+  var c = document.createElement("section"); c.className = "card";
+  c.innerHTML = '<h2></h2><button type="button" class="play" aria-pressed="false"><span class="icon" aria-hidden="true"></span><span class="lab"></span></button>' +
+    '<p class="langs"></p><p></p><p class="src"></p>' + (s.note ? '<p class="note"></p>' : '');
+  c.querySelector("h2").textContent = s.h;
+  c.querySelector(".lab").textContent = s.fr;
+  c.querySelector(".langs").textContent = "EN : " + s.en + " · DE : " + s.de + " · ES : " + s.es + " · IT : " + s.it;
+  c.querySelectorAll("p")[1].textContent = s.what;
+  var src = c.querySelector(".src");
+  src.appendChild(document.createTextNode("Enregistré par " + s.by + " (" + s.lieu + "), licence CC0, "));
+  var a = document.createElement("a"); a.href = "https://freesound.org/s/" + s.id + "/"; a.textContent = "Freesound " + s.id; a.rel = "noopener"; src.appendChild(a);
+  if (s.note) c.querySelector(".note").textContent = s.note;
+  var b = c.querySelector(".play"); b.addEventListener("click", function () { play(s, b); });
+  L.appendChild(c);
+});
+document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); });
+</script>
+</body>
+</html>
