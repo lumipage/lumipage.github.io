@@ -15,11 +15,17 @@
 </style>
 </head>
 <body>
-<!-- Adresse imprimée (QR p. 160 du livre FR-101) : ne jamais renommer ni supprimer. Lien Amazon provisoire, à remplacer par la page d'avis du livre une fois publié. -->
+<!-- Adresse imprimée (QR p. 160 du livre FR-101) : ne jamais renommer ni supprimer. Lien Amazon : mettre l'ASIN dans la variable ASIN en bas de page dès que le livre est en ligne. -->
 <main class="wrap avis">
   <h1>Merci !</h1>
   <p>Ton avis aide d’autres familles.</p>
-  <a class="btn main wide" href="https://www.amazon.fr/" rel="noopener">Donner mon avis sur Amazon</a>
+  <a class="btn main wide" id="avis" href="https://www.amazon.fr/" rel="noopener">Donner mon avis sur Amazon</a>
 </main>
+<script>
+// À ACTIVER dès que le livre FR-101 a son ASIN sur amazon.fr : écrire l'ASIN entre les guillemets (une seule ligne à changer).
+// Texte neutre (règles Amazon) : rien en échange, aucune note demandée.
+var ASIN = "";
+if (ASIN) document.getElementById("avis").href = "https://www.amazon.fr/review/create-review?asin=" + ASIN;
+</script>
 </body>
 </html>
