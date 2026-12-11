@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFF7EE">
+<link rel="icon" href="data:,">
+<title>Merci !</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center;
+         background: #FFF7EE; color: #2A2340; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.45; }
+  main { max-width: 460px; padding: 32px 22px; text-align: center; }
+  h1 { font-size: 34px; margin: 0 0 14px; letter-spacing: -.01em; }
+  p { font-size: 19px; margin: 0 0 28px; }
+  a.btn { display: inline-block; text-decoration: none; font-weight: 700; font-size: 19px; color: #fff; background: #6B3FA0;
+          border-radius: 12px; padding: 16px 24px; min-height: 56px; }
+  a.btn:focus-visible { outline: 3px solid #2A2340; outline-offset: 3px; }
+  .small { font-size: 14px; opacity: .75; margin: 22px 0 0; }
+</style>
+</head>
+<body>
+<!-- Adresse imprimée dans le livre FR-130 (Histoires inspirantes pour les filles de 8 ans) (QR de la page d'avis) : ne jamais renommer ni supprimer. -->
+<main>
+  <h1>Merci d’avoir lu ce livre !</h1>
+  <p>Si vous avez un moment, un petit avis sur Amazon aide d’autres familles à le trouver.</p>
+  <a class="btn" id="avis" href="https://www.amazon.fr/s?k=Histoires+inspirantes+pour+les+filles+de+8+ans+Sarah+Arnel&i=stripbooks" rel="noopener">Laisser un avis sur Amazon</a>
+  <p class="small">Histoires inspirantes pour les filles de 8 ans, Sarah Arnel</p>
+</main>
+<script>
+// À ACTIVER dès que le livre a son ASIN : écrire l'ASIN entre les guillemets (une seule ligne à changer).
+// Avant l'ASIN, le bouton mène à la recherche Amazon du titre. Texte neutre (règles Amazon) : rien en échange, aucune note demandée.
+var ASIN = "";
+if (ASIN) document.getElementById("avis").href = "https://www.amazon.fr/review/create-review?asin=" + ASIN;
+</script>
+</body>
+</html>

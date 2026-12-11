@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EEDC">
+<link rel="icon" href="data:,">
+<title>Thank you!</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center;
+         background: #F6EEDC; color: #2B2118; font-family: Georgia, "Times New Roman", serif; line-height: 1.45; }
+  main { max-width: 460px; padding: 32px 22px; text-align: center; }
+  h1 { font-size: 34px; margin: 0 0 14px; letter-spacing: -.01em; }
+  p { font-size: 19px; margin: 0 0 28px; }
+  a.btn { display: inline-block; text-decoration: none; font-weight: 700; font-size: 19px; color: #fff; background: #B3261E;
+          border-radius: 12px; padding: 16px 24px; min-height: 56px; }
+  a.btn:focus-visible { outline: 3px solid #2B2118; outline-offset: 3px; }
+  .small { font-size: 14px; opacity: .75; margin: 22px 0 0; }
+</style>
+</head>
+<body>
+<!-- Adresse imprimée dans le livre US-008 (Remember 1957?) (QR de la page d'avis) : ne jamais renommer ni supprimer. -->
+<main>
+  <h1>Thank you for reading!</h1>
+  <p>If you have a moment, a short review on Amazon helps other readers find this book.</p>
+  <a class="btn" id="avis" href="https://www.amazon.com/s?k=Remember+1957+Anna+Marsel&i=stripbooks" rel="noopener">Leave a review on Amazon</a>
+  <p class="small">Remember 1957? by Anna Marsel</p>
+</main>
+<script>
+// À ACTIVER dès que le livre a son ASIN : écrire l'ASIN entre les guillemets (une seule ligne à changer).
+// Avant l'ASIN, le bouton mène à la recherche Amazon du titre. Texte neutre (règles Amazon) : rien en échange, aucune note demandée.
+var ASIN = "";
+if (ASIN) document.getElementById("avis").href = "https://www.amazon.com/review/create-review?asin=" + ASIN;
+</script>
+</body>
+</html>
