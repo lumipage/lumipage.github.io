@@ -26,14 +26,19 @@
 <main>
   <h1>Thank you for reading!</h1>
   <p>If you have a moment, a short review on Amazon helps other readers find this book.</p>
-  <a class="btn" id="avis" href="https://www.amazon.com/s?k=Remember+1957+Anna+Marsel&i=stripbooks" rel="noopener">Leave a review on Amazon</a>
+  <a class="btn" id="avis" href="https://www.amazon.com/s?k=Remember+1957%3F+Anna+Marsel&i=stripbooks" rel="noopener">Find the book on Amazon</a>
   <p class="small">Remember 1957? by Anna Marsel</p>
 </main>
 <script>
-// À ACTIVER dès que le livre a son ASIN : écrire l'ASIN entre les guillemets (une seule ligne à changer).
-// Avant l'ASIN, le bouton mène à la recherche Amazon du titre. Texte neutre (règles Amazon) : rien en échange, aucune note demandée.
+// Lien d'avis = FICHE DU LIVRE sur Amazon (décision de Halet 12/12 : jamais review/create-review).
+// Dès que le livre a son ASIN : l'écrire entre les guillemets (une seule ligne à changer). La page redirige alors toute seule vers la fiche, et le bouton y mène aussi.
+// Avant l'ASIN : le bouton mène à la recherche Amazon du titre exact. Texte neutre : rien en échange, aucune note demandée.
 var ASIN = "";
-if (ASIN) document.getElementById("avis").href = "https://www.amazon.com/review/create-review?asin=" + ASIN;
+if (ASIN) {
+  var a = document.getElementById("avis"), url = "https://www.amazon.com/dp/" + ASIN;
+  a.href = url; a.textContent = "Open the book on Amazon";
+  setTimeout(function () { location.replace(url); }, 800);
+}
 </script>
 </body>
 </html>

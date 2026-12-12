@@ -19,13 +19,18 @@
 <main class="wrap avis">
   <h1>Merci !</h1>
   <p>Ton avis aide d’autres familles.</p>
-  <a class="btn main wide" id="avis" href="https://www.amazon.fr/" rel="noopener">Donner mon avis sur Amazon</a>
+  <a class="btn main wide" id="avis" href="https://www.amazon.fr/s?k=Cahier+d%E2%80%99%C3%A9criture+cursive+les+lettres+attach%C3%A9es+Sarah+Arnel&i=stripbooks" rel="noopener">Trouver le livre sur Amazon</a>
 </main>
 <script>
-// À ACTIVER dès que le livre FR-101 a son ASIN sur amazon.fr : écrire l'ASIN entre les guillemets (une seule ligne à changer).
-// Texte neutre (règles Amazon) : rien en échange, aucune note demandée.
+// Lien d'avis = FICHE DU LIVRE sur Amazon (décision de Halet 12/12 : jamais review/create-review).
+// Dès que le livre a son ASIN : l'écrire entre les guillemets (une seule ligne à changer). La page redirige alors toute seule vers la fiche, et le bouton y mène aussi.
+// Avant l'ASIN : le bouton mène à la recherche Amazon du titre exact. Texte neutre : rien en échange, aucune note demandée.
 var ASIN = "";
-if (ASIN) document.getElementById("avis").href = "https://www.amazon.fr/review/create-review?asin=" + ASIN;
+if (ASIN) {
+  var a = document.getElementById("avis"), url = "https://www.amazon.fr/dp/" + ASIN;
+  a.href = url; a.textContent = "Ouvrir le livre sur Amazon";
+  setTimeout(function () { location.replace(url); }, 800);
+}
 </script>
 </body>
 </html>
